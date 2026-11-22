@@ -74,7 +74,7 @@ Auf einem Hof kommen Wechselbrücken an und müssen in eine von mehreren Reihen 
 
 st.caption("🎯 Schnellstart – ein Beispielszenario laden:")
 PRESET_HELP = {
-    "Offene Fläche": "Der Grenzfall H=1: keine Verdrängung möglich, beide Regeln liefern für jede Instanz exakt denselben Plan.",
+    "Offene Fläche": "Der Grenzfall H=1: keine Blockade möglich, beide Regeln liefern für jede Instanz exakt denselben Plan.",
     "Leicht genestet": "8 Reihen à 2: beide Regeln praktisch gleich teuer - die vorausschauende Regel braucht rund 6-mal weniger Umsetzungen, ihr Umweg bei der Einlagerung kostet aber ebenso viel.",
     "Stark genestet, ruhig": "4 Reihen à 4, mäßige Auslastung: der größte Nachteil der vorausschauenden Regel unter diesen Beispielen.",
     "Stark genestet, viel Verkehr": "Wie oben, aber hohe Auslastung: Overflow wird spürbar, der Nachteil der vorausschauenden Regel bleibt.",
@@ -98,10 +98,10 @@ with st.sidebar:
     st.header("⚙️ Einstellungen")
     rows = st.slider("Reihen R", *bounds("rows_slider"), key="rows_slider", help="Zahl der Reihen im Ankunftsfeld; zusammen mit der Reihentiefe H ergibt sich die Kapazität R·H.")
     depth = st.radio("Reihentiefe H", C.DEPTH_LEVELS, key="depth_radio", horizontal=True,
-                     help="H=1: offene Fläche, keine Verdrängung möglich (Ergebnis, kein toter Regler - siehe Hauptansicht). H=2..4: genestet, nur von der Gasse zugänglich (LIFO).")
+                     help="H=1: offene Fläche, keine Blockade möglich (Ergebnis, kein toter Regler - siehe Hauptansicht). H=2..4: genestet, nur von der Gasse zugänglich (LIFO).")
     n_items = st.slider("Ankünfte im Schichtfenster", *bounds("n_items_slider"), key="n_items_slider", help="Zusammen mit Fenster und Standzeit bestimmt das die Auslastung (Faustformel nach Little).")
     window = st.slider("Schichtfenster (h)", *bounds("window_slider"), key="window_slider", help="Länge des Ankunftsfensters; Ankünfte darin gleichverteilt.")
-    dwell = st.slider("mittlere Standzeit (min)", *bounds("dwell_slider"), key="dwell_slider", help="Parameter der Exponentialverteilung der Verweildauer (rechtsschief wie in vorab_stellplatz/measure.py).")
+    dwell = st.slider("mittlere Standzeit (min)", *bounds("dwell_slider"), key="dwell_slider", help="Parameter der Exponentialverteilung der Standzeit (englisch Dwell Time; rechtsschief wie in vorab_stellplatz/measure.py).")
     sigma = st.slider("Schätzfehler der Abholzeit σ (%)", *bounds("sigma_slider"), step=C.SIGMA_STEP, key="sigma_slider",
                       help="Wie ungenau die vom vorausschauenden Verfahren gesehene Abholzeit-Schätzung ist (die naive Regel ignoriert die Abholzeit ohnehin). Macht das vorausschauende Verfahren "
                            "teurer; ein kleiner Vorteil (R=8, H=2, Auslastung 97 %: +1,8 %) kippt schon bei σ=25 % (siehe tools/PRESET_SWEEP.md).")
@@ -158,7 +158,7 @@ st.markdown("---")
 st.subheader("📐 Wann lohnt sich vorausschauendes Einparken?")
 st.markdown(
     """
-Kernfrage dieser Demo: Lohnt sich ein Blick auf die **Abholzeit** beim Einparken, wenn Reihen **genestet** sind? Die vorausschauende Regel meidet Reihen, in denen sie später etwas verdrängen müsste -
+Kernfrage dieser Demo: Lohnt sich ein Blick auf die **Abholzeit** beim Einparken, wenn Reihen **genestet** sind? Die vorausschauende Regel meidet Reihen, in denen sie später etwas blockieren würde -
 das kostet eine längere **Anfahrt** jetzt, spart aber **Umsetzungen** später. Mit der **echten Wegkettenrechnung** (direkte Fahrt zwischen den Reihen, siehe "📐 Mathematische Formulierung") ist eine
 Umsetzung so billig, dass sich dieser Umweg in fast allen gemessenen Bedingungen **nicht** auszahlt (nur bei H=2 und sehr hoher Auslastung knapp, bis +1,9 %) – anders als die grobe Schätzung eines Vorab-Checks nahelegte (Einzelheiten unten und im README).
 """
@@ -234,9 +234,9 @@ with st.expander("Wie funktioniert diese Demo?"):
         """
 **Der Hof.** Im Ankunftsfeld stehen **R Reihen** mit Reihentiefe **H** (H Wechselbrücken hintereinander, **genestet**). Reihe *r* liegt 20 + 15·*r* Meter vom Tor entfernt (Maßstab wie yard-demo).
 Nur der **vorderste (gassenseitige) Platz** einer Reihe ist ohne Umsetzen erreichbar - wie beim Stapeln in `stapelplanung-demo`, nur horizontal (Wegfahren) statt vertikal (Kranhub). **H=1** ist der
-Grenzfall "offene Fläche": keine Verdrängung möglich, das ist exakt die implizite Annahme des heutigen `yard-demo`-Modells.
+Grenzfall "offene Fläche": keine Blockade möglich, das ist exakt die implizite Annahme des heutigen `yard-demo`-Modells.
 
-**Zwei Regeln.** 🎯 **Nächster freier Platz** ignoriert die Abholzeit, nimmt die nächste Reihe mit Platz. 🔭 **Vorausschauend** bevorzugt eine Reihe, in der niemand Früheres verdrängt wird
+**Zwei Regeln.** 🎯 **Nächster freier Platz** ignoriert die Abholzeit, nimmt die nächste Reihe mit Platz. 🔭 **Vorausschauend** bevorzugt eine Reihe, in der niemand Früheres blockiert wird
 (geschätzte Abholzeit ≤ Minimum der Reihe); darunter die "engste" (kleinste vorderste Abholzeit, Best-Fit wie in `stapelplanung-demo`; eine leere Reihe zuletzt), sonst die mit der insgesamt spätesten vordersten Abholzeit. Holt man einen Auftrag ab, der nicht vorne steht, werden die
 davorstehenden (später geparkten) Brücken zuerst per **nächster freier Platz** umgesetzt - für **beide** Regeln dieselbe Umsetz-Regel, damit der Vergleich nur die Einlagerungsentscheidung misst.
 
@@ -248,10 +248,10 @@ Tor), die den Umsetz-Aufwand deutlich überschätzt hat.
 der Umweg, den die vorausschauende Regel bei der Einlagerung nimmt, nur in **2 von 126** gemessenen Bedingungen auszahlt (siehe tools/PRESET_SWEEP.md - ein Sweep über R=2..8, H=2..4, Auslastung 50-97 %,
 je 300 Instanzen, σ=0: beide Fälle bei R=8, H=2 und Auslastung 90 % bzw. 97 %, +1,0 % bzw. +1,9 %; 116 Bedingungen klar teurer, bis zu 32,2 %; 8 ohne klaren Unterschied). Die naive Regel hat weiterhin mehr Umsetzungen (in den Presets 1,4- bis 6,0-fach,
 im Sweep 1,2- bis 91,7-fach), aber jede einzelne ist real zu billig, damit sich das meist lohnt.
-Bei H=1 bleibt der Nullbefund unverändert - das ist eine strukturelle Eigenschaft (keine Verdrängung möglich), kein Ergebnis der Distanzrechnung.
+Bei H=1 bleibt der Nullbefund unverändert - das ist eine strukturelle Eigenschaft (keine Blockade möglich), kein Ergebnis der Distanzrechnung.
 
-**Grenzen dieses Modells** (bewusst so gewählt, damit die Aussage ehrlich bleibt): nur eine Reihenrichtung (gassenseitig LIFO), keine Quer- oder Diagonalfahrten; kein exakter Referenzlöser (Optimum mit
-Hellsehen) in dieser Version; keine Terminalfahrzeug-Kapazität oder -Wartezeiten (siehe `yard-demo`); keine Wechselbrücken-Typen oder -Maße; Ankünfte und Abholungen unabhängig voneinander; die
+**Grenzen dieses Modells** (bewusst so gewählt, damit die Aussage ehrlich bleibt): nur eine Reihenrichtung (gassenseitig LIFO), keine Quer- oder Diagonalfahrten; kein exakter Offline-Referenzlöser (Optimum bei vollständiger Kenntnis aller künftigen Ankünfte und
+Abholzeiten) in dieser Version; keine Terminalfahrzeug-Kapazität oder -Wartezeiten (siehe `yard-demo`); keine Wechselbrücken-Typen oder -Maße; Ankünfte und Abholungen unabhängig voneinander; die
 Umsetz-Regel ist für beide Verfahren bewusst gleich (nächster freier Platz), damit der Vergleich nur die Einlagerungsentscheidung misst - eine cleverere, für beide Verfahren unterschiedliche
 Umsetz-Regel ist nicht ausgeschlossen, aber nicht Teil dieser Version.
         """
@@ -281,9 +281,9 @@ with st.expander("📐 Mathematische Formulierung"):
         r"""
 **Reihen und Distanz.** Reihen $r \in \{0, \dots, R-1\}$, $\text{dist}(r) = 20 + 15r$ Meter (Basisabstand 20 m, Reihenabstand 15 m). Reihentiefe $H$, Kapazität $R \cdot H$.
 
-**Einlagerung.** Nächster freier Platz: $\arg\min_r \text{dist}(r)$ unter Reihen mit freiem Platz (Tie-Break: kleinster Index). Vorausschauend: unter Reihen mit freiem Platz zuerst die ohne Verdrängung
+**Einlagerung.** Nächster freier Platz: $\arg\min_r \text{dist}(r)$ unter Reihen mit freiem Platz (Tie-Break: kleinster Index). Vorausschauend: unter Reihen mit freiem Platz zuerst die ohne Blockade
 ($\hat p_{\text{item}} \le \min_{o \in \text{Reihe}} \hat p_o$, mit $\hat p$ der - ggf. mit Schätzfehler behafteten - Abholzeit); darunter $\arg\min_r (\text{vorderste } \hat p)$ (engste Passung, eine leere Reihe
-zählt als $\infty$), bei Gleichstand kleinste Distanz, dann kleinster Index; ohne verdrängungsfreie Reihe: $\arg\max_r$ der vordersten $\hat p$ (kleinster Schaden).
+zählt als $\infty$), bei Gleichstand kleinste Distanz, dann kleinster Index; gibt es keine Reihe ohne Blockade: $\arg\max_r$ der vordersten $\hat p$ (kleinster Schaden).
 
 **Echte Wegkette bei Umsetzung.** Beim Abholen eines Auftrags an Reihe $r$, der nicht vorne steht, werden die $k$ davorstehenden Blockierer (Räumreihenfolge: vorderster zuerst) einzeln per nächster
 freier Platz in Reihen $n_1, \dots, n_k$ umgesetzt. Die Wegstrecke zwischen zwei Reihen ist $\text{leg}(a, b) = |\text{dist}(a) - \text{dist}(b)|$ (direkte Fahrt entlang des Zugangswegs, nicht übers

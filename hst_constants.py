@@ -58,7 +58,7 @@ POLICY_SHORT = {POLICY_NEAREST: "Nächster freier Platz", POLICY_LOOKAHEAD: "Vor
 POLICY_DESCRIPTIONS = {
     POLICY_NEAREST: "Die Reihe mit freiem Platz, die dem Tor am nächsten liegt (kleinste Distanz, dann kleinster Reihenindex). Ignoriert die Abholzeit vollständig - die Alltagsregel und "
                      "Referenz aller Deltas; entspricht dem heutigen impliziten yard-demo-Modell bei H=1.",
-    POLICY_LOOKAHEAD: "Bevorzugt eine Reihe, in der niemand Früheres verdrängt wird (geschätzte Abholzeit ≤ Minimum der Reihe); darunter die mit der kleinsten vordersten Abholzeit "
+    POLICY_LOOKAHEAD: "Bevorzugt eine Reihe, in der niemand Früheres blockiert wird (geschätzte Abholzeit ≤ Minimum der Reihe); darunter die mit der kleinsten vordersten Abholzeit "
                        "(engste Passung, Best-Fit wie in stapelplanung-demo; leere Reihen zuletzt); sonst die Reihe mit der insgesamt spätesten vordersten Abholzeit. Nutzt die (mit Schätzfehler behaftete) "
                        "Abholzeit, um spätere Umsetzungen zu vermeiden.",
 }

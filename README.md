@@ -11,7 +11,7 @@ Teil des Portfolios für die Website „Sebastian Hanisch – Operations Researc
 ## Kernfrage
 
 Lohnt sich ein Blick auf die Abholzeit beim Einparken? Zwei Regeln: 🎯 **Nächster freier Platz** (ignoriert die Abholzeit) gegen 🔭 **Vorausschauend** (meidet Reihen, in denen sie später etwas
-verdrängen müsste, und parkt unter den übrigen in der mit der engsten Passung zur Abholzeit). Ein Vorab-Check (`hof-planung/vorab_stellplatz/`) hatte mit einer **groben Schätzung** der Umsetz-Mehrstrecke 12–23 % Ersparnis für die vorausschauende Regel gezeigt. Diese Demo
+blockieren würde, und parkt unter den übrigen in der mit der engsten Passung zur Abholzeit). Ein Vorab-Check (`hof-planung/vorab_stellplatz/`) hatte mit einer **groben Schätzung** der Umsetz-Mehrstrecke 12–23 % Ersparnis für die vorausschauende Regel gezeigt. Diese Demo
 rechnet die Umsetz-Mehrstrecke **echt** (Wegkette zwischen den Reihen, kein Umweg übers Tor) nach – siehe **Befunde/Korrekturen** unten.
 
 ## Befunde / Korrekturen (ehrlich, gegenüber dem Vorab-Check)
@@ -20,7 +20,7 @@ rechnet die Umsetz-Mehrstrecke **echt** (Wegkette zwischen den Reihen, kein Umwe
 geschätzt – so, als führe jede Umsetzung übers Tor zurück. Die Reihen liegen aber alle entlang desselben Zugangswegs (wie `yard_constants.py`); ein Hoffahrzeug fährt bei einer Umsetzung **direkt**
 zwischen den Reihen. Diese echte Wegkette ist fast immer kürzer, oft deutlich (benachbarte Reihen: 30 m echte Wegkette gegen 55 m grobe Schätzung).
 
-Mit der echten Wegkettenrechnung (`hst_rules.retrieve`, `tools/PRESET_SWEEP.md`) und der **engsten Passung** der vorausschauenden Regel (`hst_rules.place_lookahead`: unter den Reihen ohne Verdrängung die mit der kleinsten vordersten Abholzeit, Best-Fit wie in `stapelplanung-demo`) bleibt der Vorteil weitgehend aus: Bei H=1 sind beide Regeln gleich, bei H=2 liegen sie dicht beieinander (nur bei hoher Auslastung ist die vorausschauende Regel knapp vorn), ab H=3 ist sie klar teurer. In einem breiten Sweep über R = 2..8, H = 2..4, Auslastung 50–97 % (126 Bedingungen mit je 300 Instanzen, Schätzfehler σ = 0) ist sie in 2 Bedingungen klar günstiger (beide R = 8, H = 2: +1,0 % bei Auslastung 90 %, +1,9 % bei 97 %), in 8 ohne klaren Unterschied und in 116 klar teurer (klar = Unterschied größer als zwei Standardfehler der gepaarten Differenz). Je Reihentiefe: H=2 zwischen 8,8 % teurer und 1,9 % günstiger, H=3 durchgehend teurer (um 1,9 bis 20,8 %), H=4 durchgehend teurer (um 6,2 bis 32,2 %, der Höchstwert bei R = 4, Auslastung 50 %). Sechs Bedingungen aus dem Vorab-Check:
+Mit der echten Wegkettenrechnung (`hst_rules.retrieve`, `tools/PRESET_SWEEP.md`) und der **engsten Passung** der vorausschauenden Regel (`hst_rules.place_lookahead`: unter den Reihen ohne Blockade die mit der kleinsten vordersten Abholzeit, Best-Fit wie in `stapelplanung-demo`) bleibt der Vorteil weitgehend aus: Bei H=1 sind beide Regeln gleich, bei H=2 liegen sie dicht beieinander (nur bei hoher Auslastung ist die vorausschauende Regel knapp vorn), ab H=3 ist sie klar teurer. In einem breiten Sweep über R = 2..8, H = 2..4, Auslastung 50–97 % (126 Bedingungen mit je 300 Instanzen, Schätzfehler σ = 0) ist sie in 2 Bedingungen klar günstiger (beide R = 8, H = 2: +1,0 % bei Auslastung 90 %, +1,9 % bei 97 %), in 8 ohne klaren Unterschied und in 116 klar teurer (klar = Unterschied größer als zwei Standardfehler der gepaarten Differenz). Je Reihentiefe: H=2 zwischen 8,8 % teurer und 1,9 % günstiger, H=3 durchgehend teurer (um 1,9 bis 20,8 %), H=4 durchgehend teurer (um 6,2 bis 32,2 %, der Höchstwert bei R = 4, Auslastung 50 %). Sechs Bedingungen aus dem Vorab-Check:
 
 | Bedingung | naiv (m) | vorausschauend (m) | Ersparnis vorausschauend | Vorab-Check (grob) |
 |---|---|---|---|---|
@@ -33,7 +33,7 @@ Mit der echten Wegkettenrechnung (`hst_rules.retrieve`, `tools/PRESET_SWEEP.md`)
 
 (300 Instanzen, Kapazität 16 Plätze, σ = 0; „mittel“ = 55, „hoch“ = 75 Ankünfte in 8 h bei 100 min Standzeit, also Auslastung 72 % bzw. 97 %; Ersparnis = (naiv − vorausschauend) / naiv, negativ heißt: die vorausschauende Regel liegt darüber.)
 
-Grund: Die naive Regel hat weiterhin mehr Umsetzungen (in den Presets 1,4- bis 6,0-fach, im Sweep 1,2- bis 91,7-fach), aber jede einzelne ist mit der echten (direkten) Wegkette so billig, dass sich der Umweg, den die vorausschauende Regel bei der Einlagerung bewusst nimmt (sie meidet nahe Reihen), nur bei H=2 und sehr hoher Auslastung knapp auszahlt. Ein Schätzfehler kippt auch diesen Vorteil: Bei R = 8, H = 2, 75 Ankünften (Preset „Überlastet“) fällt die Ersparnis von +1,8 % bei σ = 0 auf −1,6 % bei σ = 25 %. Der **H=1-Nullbefund bleibt unverändert** – das ist strukturell (keine Verdrängung möglich), unabhängig von der Distanzrechnung,
+Grund: Die naive Regel hat weiterhin mehr Umsetzungen (in den Presets 1,4- bis 6,0-fach, im Sweep 1,2- bis 91,7-fach), aber jede einzelne ist mit der echten (direkten) Wegkette so billig, dass sich der Umweg, den die vorausschauende Regel bei der Einlagerung bewusst nimmt (sie meidet nahe Reihen), nur bei H=2 und sehr hoher Auslastung knapp auszahlt. Ein Schätzfehler kippt auch diesen Vorteil: Bei R = 8, H = 2, 75 Ankünften (Preset „Überlastet“) fällt die Ersparnis von +1,8 % bei σ = 0 auf −1,6 % bei σ = 25 %. Der **H=1-Nullbefund bleibt unverändert** – das ist strukturell (keine Blockade möglich), unabhängig von der Distanzrechnung,
 und als hart kodierter Regressionstest abgesichert (`tests/test_evaluation.py::test_h1_exact_zero_difference_hardcoded`).
 
 **Weitere Korrekturen gegenüber dem freigegebenen Plan** (Abschnitt 15 "Offene Entscheidungen"):
@@ -60,7 +60,7 @@ Abholzeit ohnehin.
 
 | Preset | R, H | Auslastung | Geschichte |
 |---|---|---|---|
-| Offene Fläche | 16, H=1 | mittel | Grenzfall: keine Verdrängung, beide Regeln exakt gleich |
+| Offene Fläche | 16, H=1 | mittel | Grenzfall: keine Blockade, beide Regeln exakt gleich |
 | Leicht genestet | 8, H=2 | mittel | praktisch gleichauf (−0,8 %, kein klarer Unterschied), obwohl die vorausschauende Regel rund 6× weniger Umsetzungen hat |
 | Stark genestet, ruhig | 4, H=4 | mittel | größter Nachteil der vorausschauenden Regel unter den Presets (−17,4 %) |
 | Stark genestet, viel Verkehr | 4, H=4 | hoch | wie oben (−8,7 %), Overflow (10,2 % der Ankünfte) wird spürbar |
@@ -70,7 +70,7 @@ Abnahmekriterien und Seed-Wahl: `hst_stories.py`, hergeleitet und geprüft in `t
 
 ## Grenzen des Modells
 
-Nur eine Reihenrichtung (gassenseitig LIFO), keine Quer-/Diagonalfahrten zwischen Reihen; kein exakter Referenzlöser (Optimum mit Hellsehen) in dieser Version; keine Terminalfahrzeug-Kapazität
+Nur eine Reihenrichtung (gassenseitig LIFO), keine Quer-/Diagonalfahrten zwischen Reihen; kein exakter Offline-Referenzlöser (Optimum bei vollständiger Kenntnis aller künftigen Ankünfte und Abholzeiten) in dieser Version; keine Terminalfahrzeug-Kapazität
 oder -Wartezeiten (siehe `yard-demo`); keine Wechselbrücken-Typen oder -Maße; Ankünfte und Abholungen unabhängig voneinander; die Umsetz-Regel ist für beide Verfahren bewusst gleich. Alle Zahlen
 sind Größenordnungen aus einer Simulation, keine Messung an einem echten Hof.
 
