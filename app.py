@@ -251,8 +251,8 @@ im Sweep 1,2- bis 91,7-fach), aber jede einzelne ist real zu billig, damit sich 
 Bei H=1 bleibt der Nullbefund unverändert - das ist eine strukturelle Eigenschaft (keine Blockade möglich), kein Ergebnis der Distanzrechnung.
 
 **Grenzen dieses Modells** (bewusst so gewählt, damit die Aussage ehrlich bleibt): nur eine Reihenrichtung (gassenseitig LIFO), keine Quer- oder Diagonalfahrten; kein exakter Offline-Referenzlöser (Optimum bei vollständiger Kenntnis aller künftigen Ankünfte und
-Abholzeiten) in dieser Version; keine Terminalfahrzeug-Kapazität oder -Wartezeiten (siehe `yard-demo`); keine Wechselbrücken-Typen oder -Maße; Ankünfte und Abholungen unabhängig voneinander; die
-Umsetz-Regel ist für beide Verfahren bewusst gleich (nächster freier Platz), damit der Vergleich nur die Einlagerungsentscheidung misst - eine cleverere, für beide Verfahren unterschiedliche
+Abholzeiten) in dieser Version; keine Terminalfahrzeug-Kapazität oder -Wartezeiten (siehe `yard-demo`); keine Wechselbrücken-Typen oder -Maße; Ankünfte und Standzeiten unabhängig voneinander
+gezogen (die Abholzeit ist Ankunft plus Standzeit); die Umsetz-Regel ist für beide Verfahren bewusst gleich (nächster freier Platz), damit der Vergleich nur die Einlagerungsentscheidung misst - eine cleverere, für beide Verfahren unterschiedliche
 Umsetz-Regel ist nicht ausgeschlossen, aber nicht Teil dieser Version.
         """
     )

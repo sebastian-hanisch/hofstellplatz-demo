@@ -18,7 +18,7 @@ rechnet die Umsetz-Mehrstrecke **echt** (Wegkette zwischen den Reihen, kein Umwe
 
 **Die im Vorab-Check gemessene 12–23-%-Ersparnis hält mit der echten Wegkettenrechnung NICHT stand.** Der Vorab-Check hatte die Umsetz-Mehrstrecke grob als Distanz(alte Reihe) + Distanz(neue Reihe)
 geschätzt – so, als führe jede Umsetzung übers Tor zurück. Die Reihen liegen aber alle entlang desselben Zugangswegs (wie `yard_constants.py`); ein Hoffahrzeug fährt bei einer Umsetzung **direkt**
-zwischen den Reihen. Diese echte Wegkette ist fast immer kürzer, oft deutlich (benachbarte Reihen: 30 m echte Wegkette gegen 55 m grobe Schätzung).
+zwischen den Reihen. Diese echte Wegkette (hin und zurück) ist kürzer als die grobe Schätzung, solange die vom Tor weiter entfernte der beiden Reihen weniger als dreimal so weit liegt wie die nähere (bei den beiden vordersten Reihen: 30 m gegen 55 m).
 
 Mit der echten Wegkettenrechnung (`hst_rules.retrieve`, `tools/PRESET_SWEEP.md`) und der **engsten Passung** der vorausschauenden Regel (`hst_rules.place_lookahead`: unter den Reihen ohne Blockade die mit der kleinsten vordersten Abholzeit, Best-Fit wie in `stapelplanung-demo`) bleibt der Vorteil weitgehend aus: Bei H=1 sind beide Regeln gleich, bei H=2 liegen sie dicht beieinander (nur bei hoher Auslastung ist die vorausschauende Regel knapp vorn), ab H=3 ist sie klar teurer. In einem breiten Sweep über R = 2..8, H = 2..4, Auslastung 50–97 % (126 Bedingungen mit je 300 Instanzen, Schätzfehler σ = 0) ist sie in 2 Bedingungen klar günstiger (beide R = 8, H = 2: +1,0 % bei Auslastung 90 %, +1,9 % bei 97 %), in 8 ohne klaren Unterschied und in 116 klar teurer (klar = Unterschied größer als zwei Standardfehler der gepaarten Differenz). Je Reihentiefe: H=2 zwischen 8,8 % teurer und 1,9 % günstiger, H=3 durchgehend teurer (um 1,9 bis 20,8 %), H=4 durchgehend teurer (um 6,2 bis 32,2 %, der Höchstwert bei R = 4, Auslastung 50 %). Sechs Bedingungen aus dem Vorab-Check:
 
@@ -71,7 +71,7 @@ Abnahmekriterien und Seed-Wahl: `hst_stories.py`, hergeleitet und geprüft in `t
 ## Grenzen des Modells
 
 Nur eine Reihenrichtung (gassenseitig LIFO), keine Quer-/Diagonalfahrten zwischen Reihen; kein exakter Offline-Referenzlöser (Optimum bei vollständiger Kenntnis aller künftigen Ankünfte und Abholzeiten) in dieser Version; keine Terminalfahrzeug-Kapazität
-oder -Wartezeiten (siehe `yard-demo`); keine Wechselbrücken-Typen oder -Maße; Ankünfte und Abholungen unabhängig voneinander; die Umsetz-Regel ist für beide Verfahren bewusst gleich. Alle Zahlen
+oder -Wartezeiten (siehe `yard-demo`); keine Wechselbrücken-Typen oder -Maße; Ankünfte und Standzeiten unabhängig voneinander gezogen (die Abholzeit ist Ankunft plus Standzeit); die Umsetz-Regel ist für beide Verfahren bewusst gleich. Alle Zahlen
 sind Größenordnungen aus einer Simulation, keine Messung an einem echten Hof.
 
 ## Ausführen

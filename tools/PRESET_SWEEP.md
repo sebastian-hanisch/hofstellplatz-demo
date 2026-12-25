@@ -13,8 +13,9 @@ Der Vorab-Check hatte die Umsetz-Mehrstrecke grob geschätzt: Distanz(alte Reihe
 Reihe), so als führe jede Umsetzung über das Tor zurück. Die Reihen liegen aber alle entlang
 **desselben Zugangswegs** (wie `yard_constants.py`: Reihe *r* bei 20 + 15·*r* Metern vom Tor) - ein
 Hoffahrzeug fährt bei einer Umsetzung **direkt** von der alten in die neue Reihe und zurück, nicht
-übers Tor. Diese echte Wegkette ist fast immer kürzer als die grobe Schätzung (bei benachbarten
-Reihen z. B. 2×15 = 30 m echte Wegkette gegen 20+35 = 55 m grobe Schätzung).
+übers Tor. Diese echte Wegkette (hin und zurück) ist kürzer als die grobe Schätzung, solange die vom
+Tor weiter entfernte der beiden Reihen weniger als dreimal so weit liegt wie die nähere (bei den beiden
+vordersten Reihen 2×15 = 30 m echte Wegkette gegen 20+35 = 55 m grobe Schätzung).
 
 Reproduktion der sechs Vorab-Check-Bedingungen (`tools/tune_presets.py conditions`, 300 Instanzen
 ab Seed 100000, Kapazität 16 Plätze, σ = 0; „mittel“ = 55, „hoch“ = 75 Ankünfte in 8 h bei 100 min
